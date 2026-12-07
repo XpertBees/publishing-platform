@@ -1,115 +1,87 @@
 # The Daily Pulse
 
-**The Daily Pulse** is a multi-niche publishing and monetisation platform:
-original reporting and curated news across Lifestyle, Personal Finance,
-Technology and Breaking News — with affiliate links, house banners, digital
-product sales and a newsletter, all managed from a built-in admin dashboard.
+A news & publishing platform: public website + admin dashboard.
 
-## Stack
+- **Web** — Next.js 15 (`apps/web`) → http://localhost:3000
+- **API** — Express + Sequelize + MySQL (`apps/api`) → http://localhost:4000
+- **Shared** — types & validation used by both (`packages/shared`)
 
-- **Web:** Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS 3.4
-- **API:** Express 4, Sequelize 6, MySQL 8.4, Redis 7 + BullMQ (RSS jobs)
-- **Shared contract:** `packages/shared` — types, zod schemas, RBAC
-  (`ROLE_PERMISSIONS`, `PERMISSIONS`); both apps import from
-  `@daily-pulse/shared`
-- **Tooling:** npm workspaces, Prettier, ESLint
+## Requirements
 
-## Monorepo structure
+- Node.js 20+
+- MySQL 8 running locally
+- Redis (optional — only needed for background RSS jobs)
 
-```
-.
-├── apps/
-│   ├── web/                  # Next.js front end (public site + /admin)
-│   │   ├── app/(public)/     # public pages
-│   │   ├── app/(auth)/login  # admin sign-in
-│   │   ├── app/admin/        # admin dashboard + modules
-│   │   ├── app/api/          # auth + proxy route handlers
-│   │   ├── components/       # ui primitives, admin, public, ads
-│   │   └── lib/              # api.ts (public reads), admin-api.ts (admin client)
-│   └── api/                  # Express API (Sequelize models, migrations, seeders, jobs)
-├── packages/shared/          # shared types, zod schemas, RBAC
-├── infrastructure/docker/    # Dockerfile.api, Dockerfile.web, docker-compose.yml
-└── docs/                     # ARCHITECTURE.md, API.md, DEPLOYMENT.md
-```
-
-## Quickstart
-
-### Docker (recommended)
+## Start in 3 steps
 
 ```bash
-cp .env.example .env   # fill in secrets (DB passwords, JWT secrets)
-cd infrastructure/docker
-docker compose up -d --build
-docker compose exec api npm run db:migrate
-docker compose exec api npm run db:seed
+# 1. Install
+npm install
+
+# 2. Setup (creates .env, database, tables and demo data)
+npm run setup
 ```
 
-- Web: http://localhost:3000
-- API health: http://localhost:4000/api/v1/health
-- Admin: http://localhost:3000/admin (sign in with the seeded super admin)
-
-### Local development
+The first time, `npm run setup` creates a `.env` file and stops.
+Open `.env`, set your MySQL `DB_USER` and `DB_PASSWORD`, then run
+`npm run setup` again.
 
 ```bash
-npm ci
-# start MySQL 8.4 + Redis 7 (or `docker compose up -d mysql redis` from infrastructure/docker)
-npm run dev:api   # Express on :4000
-npm run dev:web   # Next.js on :3000
+# 3. Run
+npm run dev
 ```
 
-## Environment variables
+| What      | URL                                   |
+| --------- | ------------------------------------- |
+| Website   | http://localhost:3000                 |
+| Admin     | http://localhost:3000/admin           |
+| API       | http://localhost:4000/api/v1/health   |
+| API docs  | http://localhost:4000/api-docs        |
 
-See `.env.example` for the full list. The important ones:
+## Logins (demo data)
 
-| Variable                                                         | Purpose                                                       |
-| ---------------------------------------------------------------- | ------------------------------------------------------------- |
-| `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`        | MySQL 8.4 connection                                          |
-| `REDIS_URL`                                                      | Redis 7 (BullMQ queues)                                       |
-| `JWT_SECRET`, `JWT_REFRESH_SECRET`                               | Access (15m) / refresh (7d) token signing                     |
-| `NEXT_PUBLIC_API_URL`                                            | API base URL for the web app (`http://localhost:4000/api/v1`) |
-| `NEXT_PUBLIC_SITE_URL`                                           | Public site URL                                               |
-| `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`                        | Seeded super-admin login                                      |
-| `NEXT_PUBLIC_ADSENSE_CLIENT_ID`, `NEXT_PUBLIC_GA_MEASUREMENT_ID` | Monetisation IDs (empty in dev)                               |
+| Role        | Email                      | Password      |
+| ----------- | -------------------------- | ------------- |
+| Super admin | `admin@dailypulse.local`   | `Admin@12345` |
+| Admin       | `priya@dailypulse.local`   | `Staff@12345` |
+| Editor      | `rohan@dailypulse.local`   | `Staff@12345` |
+| Author      | `meera@dailypulse.local`   | `Staff@12345` |
 
-## Scripts
+All other staff accounts (`ananya`, `kabir`, `arjun`, `sara`, `vikram`,
+`neha`, `dev`, `isha` @dailypulse.local) use `Staff@12345`.
 
-| Command                                   | What it does                            |
-| ----------------------------------------- | --------------------------------------- |
-| `npm run dev`                             | Run api + web in watch/dev mode         |
-| `npm run build`                           | Build both workspaces                   |
-| `npm run build:api` / `npm run build:web` | Build one workspace                     |
-| `npm run lint`                            | Lint workspaces                         |
-| `npm run format`                          | Prettier check                          |
-| `npm run seed`                            | Create the super admin (`SEED_ADMIN_*`) |
-| `npm run test`                            | Run workspace tests                     |
+## Demo data
 
-API workspace extras: `npm run db:migrate`, `npm run db:migrate:undo`,
-`npm run db:seed` (run with `--workspace=@daily-pulse/api`).
+`npm run setup` seeds:
 
-## API docs
+- 86 articles across Lifestyle, Personal Finance, Technology, Breaking News
+  (published, scheduled, in review and drafts), with images and tags
+- 12 staff users/authors with different roles
+- 8 digital products and 180 orders
+- 13 affiliate links, 6 banners, 6 redirects, 4 RSS sources
+- ~280 comments, 320 newsletter subscribers
+- ~12,000 analytics events over the last 30 days
 
-See [docs/API.md](docs/API.md) for the endpoint reference
-(`GET /api/v1/health`, auth, posts, categories, tags, RSS, banners,
-affiliates, products, orders, newsletter, comments, media, authors,
-redirects, SEO/site settings, analytics, admin overview, users).
-Interactive docs are served by the API via Swagger UI when running.
+The seed is safe to re-run; it won't duplicate anything.
 
-## Deployment
+## Commands
 
-See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): Docker Compose deploy,
-environment table, manual deploy steps, `db:migrate` + `db:seed`,
-reverse-proxy notes and backups. Architecture is in
-[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+| Command              | What it does                                |
+| -------------------- | ------------------------------------------- |
+| `npm run setup`      | Create .env + DB, migrate, seed             |
+| `npm run dev`        | Start API + web together                    |
+| `npm run seed`       | Add demo data (skips what already exists)   |
+| `npm run seed:fresh` | **Delete all data** and reseed from scratch |
+| `npm run db:migrate` | Run database migrations                     |
+| `npm run build`      | Production build                            |
+| `npm start`          | Run the production build                    |
+| `npm test`           | Run tests                                   |
 
-## Notes
+## Troubleshooting
 
-- **MySQL 8.4 + Sequelize** — relational data, migrations in
-  `apps/api/src/migrations`; no MongoDB anywhere.
-- **Redis + BullMQ** — RSS polling jobs and background work; Redis holds no
-  durable data.
-- **Auth** — JWT access (15 min) + refresh (7 d) tokens, stored in httpOnly
-  cookies by the Next.js auth routes; the browser never sees tokens. RBAC is
-  enforced by the API; the admin sidebar only hides sections cosmetically.
-- **AdSense / GA** — set `NEXT_PUBLIC_ADSENSE_CLIENT_ID` and
-  `NEXT_PUBLIC_GA_MEASUREMENT_ID`, or fill them in via Admin → Settings.
-- **No WordPress** — this is a from-scratch Next.js + Express platform.
+- **"Cannot connect to MySQL"** — Is MySQL running? Check `DB_*` in `.env`.
+- **Port 3000/4000 already in use** — stop the other app, or change `PORT`
+  (API) in `.env`.
+- **Redis errors in the log** — harmless; only RSS auto-import stops. Set
+  `DISABLE_WORKERS=true` in `.env` to silence them.
+- **Want to see SQL queries?** — set `DB_LOGGING=true` in `.env`.

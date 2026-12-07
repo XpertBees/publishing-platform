@@ -1,4 +1,4 @@
-import "dotenv/config";
+import "./env";
 import { Sequelize } from "sequelize";
 
 /**
@@ -14,7 +14,7 @@ export const sequelize = new Sequelize(
   {
     dialect: "mysql",
     host: process.env.DB_HOST ?? "localhost",
-    logging: process.env.NODE_ENV === "development" ? console.log : false,
+    logging: process.env.DB_LOGGING === "true" ? console.log : false,
     pool: { acquire: 30000, idle: 10000, max: 10, min: 0 },
     port: Number(process.env.DB_PORT ?? 3306),
   },

@@ -18,7 +18,7 @@ export const AuthController = {
     const { email, password } = req.body as { email: string; password: string };
     const tokens = await AuthService.login(email, password);
     setRefreshCookie(res, tokens.refreshToken);
-    ok(res, { accessToken: tokens.accessToken, user: tokens.user });
+    ok(res, { accessToken: tokens.accessToken, refreshToken: tokens.refreshToken, user: tokens.user });
   }),
 
   refresh: asyncHandler(async (req: Request, res: Response) => {
@@ -26,7 +26,7 @@ export const AuthController = {
     if (!token) throw new ApiError(401, "INVALID_REFRESH_TOKEN", "No refresh token provided.");
     const tokens = await AuthService.refresh(token);
     setRefreshCookie(res, tokens.refreshToken);
-    ok(res, { accessToken: tokens.accessToken, user: tokens.user });
+    ok(res, { accessToken: tokens.accessToken, refreshToken: tokens.refreshToken, user: tokens.user });
   }),
 
   logout: asyncHandler(async (_req: Request, res: Response) => {

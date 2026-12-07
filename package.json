@@ -1,1 +1,40 @@
-{"description":"The Daily Pulse — Next.js + MERN multi-niche publishing & monetization platform","devDependencies":{"prettier":"^3.3.3","typescript":"^5.6.3"},"engines":{"node":">=20","npm":">=10"},"name":"publishing-platform","private":true,"scripts":{"build":"npm run build --workspaces --if-present","build:api":"npm run build --workspace=apps/api","build:web":"npm run build --workspace=apps/web","dev":"npm run dev --workspaces --if-present","dev:api":"npm run dev --workspace=apps/api","dev:web":"npm run dev --workspace=apps/web","format":"prettier --check \"**/*.{ts,tsx,js,jsx,json,md}\" --ignore-path .prettierignore","format:write":"prettier --write \"**/*.{ts,tsx,js,jsx,json,md}\" --ignore-path .prettierignore","lint":"npm run lint --workspaces --if-present","seed":"npm run seed --workspace=apps/api","test":"npm run test --workspaces --if-present"},"version":"1.0.0","workspaces":["apps/*","packages/*"]}
+{
+  "description": "The Daily Pulse \u2014 Next.js + MERN multi-niche publishing & monetization platform",
+  "devDependencies": {
+    "concurrently": "^9.2.5",
+    "prettier": "^3.3.3",
+    "typescript": "^5.6.3"
+  },
+  "engines": {
+    "node": ">=20",
+    "npm": ">=10"
+  },
+  "name": "publishing-platform",
+  "private": true,
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "postinstall": "npm run build --workspace=@daily-pulse/shared --if-present",
+    "predev": "npm run build --workspace=@daily-pulse/shared",
+    "dev": "node init && concurrently -k -n api,web,shared -c blue,magenta,gray \"npm:dev:api\" \"npm:dev:web\" \"npm:dev:shared\"",
+    "dev:api": "node init && npm run dev --workspace=@daily-pulse/api",
+    "dev:web": "node init && npm run dev --workspace=@daily-pulse/web",
+    "dev:shared": "node init && npm run dev --workspace=@daily-pulse/shared",
+    "build": "node init && npm run build --workspace=@daily-pulse/shared && npm run build --workspace=@daily-pulse/api && npm run build --workspace=@daily-pulse/web",
+    "build:api": "node init && npm run build --workspace=@daily-pulse/shared && npm run build --workspace=@daily-pulse/api",
+    "build:web": "node init && npm run build --workspace=@daily-pulse/shared && npm run build --workspace=@daily-pulse/web",
+    "start": "node init && concurrently -k -n api,web -c blue,magenta \"npm:start --workspace=@daily-pulse/api\" \"npm:start --workspace=@daily-pulse/web\"",
+    "db:migrate": "npm run db:migrate --workspace=@daily-pulse/api",
+    "seed": "npm run seed --workspace=@daily-pulse/api",
+    "seed:fresh": "npm run seed --workspace=@daily-pulse/api -- --fresh",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "format": "prettier --check \"**/*.{ts,tsx,js,jsx,mjs,json,md}\" --ignore-path .gitignore",
+    "format:write": "prettier --write \"**/*.{ts,tsx,js,jsx,mjs,json,md}\" --ignore-path .gitignore"
+  },
+  "version": "1.0.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ]
+}
